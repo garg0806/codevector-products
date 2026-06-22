@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProductVault — Browse 200k Products</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ── Design tokens ── */
+:root {
+  --ink:       #0f0f0f;
+  --ink-soft:  #6b6b6b;
+  --rule:      #e2e2e2;
+  --bg:        #fafaf8;
+  --surface:   #ffffff;
+  --accent:    #2563eb;
+  --accent-dim:#eff4ff;
+  --green:     #16a34a;
+  --mono:      "JetBrains Mono", monospace;
+  --serif:     "DM Serif Display", serif;
+  --sans:      "Inter", sans-serif;
+  --r:         6px;
+  --shadow:    0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+.logo span { color: var(--accent); }
+.product-count {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+
+/* ── Layout ── */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* ── Filters bar ── */
+.filters {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+.filter-label {
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  margin-right: .25rem;
+}
+.category-btn {
+  font-family: var(--sans);
+  font-size: .82rem;
+  font-weight: 500;
+  padding: .35rem .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all .15s;
+}
+.category-btn:hover { border-color: var(--accent); color: var(--accent); }
+.category-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Sort / limit row ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.toolbar-info {
+  font-size: .82rem;
+  color: var(--ink-soft);
+}
+.toolbar-info strong { color: var(--ink); }
+select {
+  font-family: var(--sans);
+  font-size: .82rem;
+  padding: .3rem .6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ── Product grid ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 1.1rem 1.25rem 1rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  transition: transform .15s, box-shadow .15s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,.09);
+}
+.card-category {
+  font-size: .68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+.card-name {
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.card-price {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--green);
+  margin-top: auto;
+  padding-top: .5rem;
+}
+.card-meta {
+  font-size: .68rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+  padding-top: .45rem;
+  margin-top: .2rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── Pagination ── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 2.5rem;
+}
+.btn {
+  font-family: var(--sans);
+  font-size: .85rem;
+  font-weight: 500;
+  padding: .5rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.page-indicator {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+
+/* ── States ── */
+.state-box {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--ink-soft);
+}
+.state-box h2 { font-size: 1.1rem; margin-bottom: .5rem; color: var(--ink); }
+.state-box p  { font-size: .88rem; }
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--rule);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Notice banner ── */
+.notice {
+  background: var(--accent-dim);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--r);
+  padding: .6rem 1rem;
+  font-size: .8rem;
+  color: #1e40af;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+@media (max-width: 600px) {
+  header { padding: 0 1rem; }
+  main { padding: 1.25rem 1rem; }
+  .grid { grid-template-columns: 1fr 1fr; gap: .75rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Product<span>Vault</span></div>
+  <div class="product-count" id="total-count">Loading…</div>
+</header>
+
+<main>
+  <!-- Category filters -->
+  <div class="filters" id="filters">
+    <span class="filter-label">Category</span>
+    <!-- populated by JS -->
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-info" id="toolbar-info">Newest first</div>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <span style="font-size:.8rem;color:var(--ink-soft)">Per page</span>
+      <select id="limit-select">
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Stable pagination notice -->
+  <div class="notice" id="stable-notice" style="display:none">
+    ℹ️ Using cursor-based pagination — new products won't disrupt your current page.
+  </div>
+
+  <!-- Product list -->
+  <div id="product-area">
+    <div class="state-box"><div class="spinner"></div><p>Fetching products…</p></div>
+  </div>
+
+  <!-- Pagination controls -->
+  <div class="pagination" id="pagination" style="display:none">
+    <button class="btn" id="btn-prev" disabled>← Previous</button>
+    <span class="page-indicator" id="page-indicator">Page 1</span>
+    <button class="btn btn-primary" id="btn-next">Next →</button>
+  </div>
+</main>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────
+
+
+  const API = 'http://localhost:3001';
+
+// ── State ────────────────────────────────────────────────────────────
+let currentCategory = null;
+let currentLimit    = 20;
+let currentPage     = 1;
+
+// Cursor history: stack of cursors.
+// index 0 = first page (null cursor), index N = page N+1's cursor
+let cursorStack = [null];
+
+// ── DOM refs ─────────────────────────────────────────────────────────
+const filtersEl    = document.getElementById('filters');
+const productArea  = document.getElementById('product-area');
+const pagination   = document.getElementById('pagination');
+const btnPrev      = document.getElementById('btn-prev');
+const btnNext      = document.getElementById('btn-next');
+const pageInd      = document.getElementById('page-indicator');
+const toolbarInfo  = document.getElementById('toolbar-info');
+const totalCount   = document.getElementById('total-count');
+const limitSelect  = document.getElementById('limit-select');
+const stableNotice = document.getElementById('stable-notice');
+
+// ── Bootstrap ────────────────────────────────────────────────────────
+async function init() {
+  await Promise.all([loadCategories(), loadCount()]);
+  await loadPage(null);
+}
+
+async function loadCategories() {
+  const res  = await fetch(`${API}/categories`);
+  const data = await res.json();
+  renderCategories(data.categories);
+}
+
+async function loadCount(category) {
+  const url = category ? `${API}/products/count?category=${encodeURIComponent(category)}` : `${API}/products/count`;
+  const res  = await fetch(url);
+  const data = await res.json();
+  totalCount.textContent = `${data.count.toLocaleString()} products`;
+  return data.count;
+}
+
+function renderCategories(cats) {
+  // Keep existing "All" button structure
+  filtersEl.innerHTML = `<span class="filter-label">Category</span>`;
+
+  const allBtn = makeBtn('All', null);
+  allBtn.classList.add('active');
+  filtersEl.appendChild(allBtn);
+
+  cats.forEach(cat => filtersEl.appendChild(makeBtn(cat, cat)));
+}
+
+function makeBtn(label, value) {
+  const btn = document.createElement('button');
+  btn.className = 'category-btn';
+  btn.textContent = label;
+  btn.addEventListener('click', () => {
+    if (currentCategory === value) return;
+    currentCategory = value;
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    resetAndLoad();
+    loadCount(value);
+  });
+  return btn;
+}
+
+// ── Load a page ───────────────────────────────────────────────────────
+async function loadPage(cursor) {
+  productArea.innerHTML = `<div class="state-box"><div class="spinner"></div><p>Fetching products…</p></div>`;
+
+  let url = `${API}/products?limit=${currentLimit}`;
+  if (cursor)          url += `&cursor=${encodeURIComponent(cursor)}`;
+  if (currentCategory) url += `&category=${encodeURIComponent(currentCategory)}`;
+
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    renderProducts(data.products);
+    updatePagination(data.pagination);
+    updateToolbar(data.products.length);
+  } catch (e) {
+    productArea.innerHTML = `
+      <div class="state-box">
+        <h2>Couldn't load products</h2>
+        <p>Check the backend URL or try again.</p>
+        <p style="font-family:var(--mono);font-size:.75rem;margin-top:.5rem;color:red">${e.message}</p>
+      </div>`;
+  }
+}
+
+function renderProducts(products) {
+  if (!products.length) {
+    productArea.innerHTML = `<div class="state-box"><h2>No products found</h2><p>Try a different category.</p></div>`;
+    pagination.style.display = 'none';
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  products.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const created = new Date(p.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    const updated = new Date(p.updated_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    card.innerHTML = `
+      <div class="card-category">${p.category}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-price">₹${parseFloat(p.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+      <div class="card-meta">
+        <span>Added ${created}</span>
+        <span>Updated ${updated}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  productArea.innerHTML = '';
+  productArea.appendChild(grid);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updatePagination(pag) {
+  pagination.style.display = 'flex';
+  pageInd.textContent = `Page ${currentPage}`;
+  btnPrev.disabled = currentPage <= 1;
+  btnNext.disabled = !pag.hasNextPage;
+
+  // Store the next cursor at the end of cursorStack if it's new
+  if (pag.hasNextPage && cursorStack.length === currentPage) {
+    cursorStack.push(pag.nextCursor);
+  }
+}
+
+function updateToolbar(count) {
+  const catLabel = currentCategory || 'All categories';
+  toolbarInfo.innerHTML = `<strong>${catLabel}</strong> · Showing ${count} products · Newest first`;
+  stableNotice.style.display = currentPage > 1 ? 'flex' : 'none';
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+btnNext.addEventListener('click', () => {
+  if (cursorStack.length > currentPage) {
+    currentPage++;
+    loadPage(cursorStack[currentPage - 1]);
+  }
+});
+
+btnPrev.addEventListener('click', () => {
+  if (currentPage > 1) {
+    currentPage--;
+    loadPage(cursorStack[currentPage - 1]);
+  }
+});
+
+limitSelect.addEventListener('change', () => {
+  currentLimit = parseInt(limitSelect.value);
+  resetAndLoad();
+});
+
+function resetAndLoad() {
+  currentPage  = 1;
+  cursorStack  = [null];
+  stableNotice.style.display = 'none';
+  loadPage(null);
+}
+
+// ── Go ────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
